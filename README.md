@@ -16,23 +16,28 @@ Agent 评测通常散落在题集脚本、批量执行、模型打分和结果�
 - **过程诊断**：同时评估最终答案和工具调用轨迹，定位失败发生在哪一步。
 - **Judge 工程化**：将评分规则做成可版本化、校准、认证、发布和回滚的 Judge Skill。
 - **稳定执行**：用持久化任务、租约、心跳和重试支持长时间批量运行。
-- **结果可复现**：固定题集、运行环境、候选模型、Judge 和评分配置的版本，并保留证据链。
+- **结果可复现**：固定题集、代码提交、运行环境、候选模型、Judge 和评分配置的版本，并保留证据链。
 
 ## 系统概览
 
 ```mermaid
 flowchart LR
     U[Experiment UI / API] --> O[Experiment Orchestrator]
-    O --> D[(Dataset and Run Specs)]
+    O --> D[(Versioned Dataset and Run Specs)]
+    O --> RR[Runtime Registry and Build Cache]
     O --> CQ[Capture Queue]
-    CQ --> A[Agent Runtime Workers]
-    A --> G[(Generations and Traces)]
+    RR --> A
+    CQ --> A[Multi-node Agent Runtime Workers]
+    A --> G[(Generations)]
+    A --> E[(Immutable Evidence and Artifacts)]
     G --> JQ[Judge Queue]
-    JQ --> LJ[LLM Judges]
+    E --> LJ
+    JQ --> LJ[Scoped LLM / Agentic Judges]
     JQ --> DM[Deterministic Metrics]
-    LJ --> R[(Judgments and Evidence)]
+    LJ --> R[(Atomic Judgments)]
     DM --> R
-    R --> V[Analysis and Comparison]
+    R --> P[(Result Projections)]
+    P --> V[Analysis and Comparison]
 ```
 
 执行阶段和评分阶段解耦：Agent Runtime 负责生成答案与轨迹，Judge Worker 异步消费已完成的 Generation。这样可以独立扩缩容、重跑评分，并避免评分故障阻塞生成任务。
@@ -44,9 +49,11 @@ flowchart LR
 一次 Eval Run 固定以下信息：
 
 - Dataset Spec：题目、场景协议、数据版本和采样范围
-- Runner Spec：候选 Agent、工具环境、并发和超时配置
+- Runner Spec：候选 Agent、完整代码提交、工具环境、并发和超时配置
 - Judge Profile：Judge Skill 版本、评分轴和聚合规则
-- Execution Metadata：代码版本、时间、重试记录和运行状态
+- Execution Metadata：源码与环境指纹、构建产物、时间、重试记录和运行状态
+
+候选 Agent 与 Judge 使用相互独立的运行环境。源码提交、依赖环境和构建产物都具有稳定指纹，同一 Run 不会因分支更新或机器差异悄然改变执行内容。
 
 ### 2. 结果与过程联合评测
 
@@ -59,6 +66,8 @@ flowchart LR
 - `pass@k`、`pass^k`、有效产出率等稳定性指标
 
 LLM Judge 负责需要语义理解的原子判断；可确定计算的指标由程序完成，再通过显式规则聚合，减少让模型同时理解规则、计算分数和输出格式造成的不稳定。
+
+评分按证据范围拆成四组：交付质量、引用与时效、行为过程、来源合规。九类原子轴覆盖答案要点、子问题、格式、来源要求、时效、工具、顺序、Skill 使用和来源范围。每组 Judge 只读取完成判断所需的最小证据，降低无关上下文和被评答案干扰评分规则的风险。
 
 ### 3. Judge Skill 生命周期
 
@@ -84,8 +93,27 @@ flowchart LR
 - Worker 租约和心跳
 - 有界重试与错误分类
 - 失联任务回收
-- 幂等状态迁移
-- Capture 与 Judge 独立并发控制
+- 租约令牌、执行 epoch 和状态版本 fencing
+- 数据库原子抢占与全局并发控制
+- Capture 与 Judge 独立扩缩容
+
+### 5. 分层证据与可审计结果
+
+最终答案、原生产物、Agent 轨迹、事件轨迹和 Judge 读取记录分别存储。大对象以内容哈希寻址并校验大小与摘要，元数据层保存不可变引用；分析页读取持久化结果投影，无需每次重新扫描完整执行证据。
+
+这种设计可以回答三个问题：候选 Agent 实际交付了什么、Judge 判断时看到了什么、汇总分数由哪些原子结论聚合而来。
+
+## 已验证的工程数据
+
+以下数字来自固定验收环境中的工程记录，用于说明优化效果和验证规模，不代表所有题集、模型与机器配置下的通用性能：
+
+| 场景 | 记录结果 | 说明 |
+| --- | --- | --- |
+| 大规模 Run 恢复计算 | `7.27 s → 0.38 s`，约降低 `94.8%` | 将逐条快照校验改为一次批量校验；校验次数 `466 → 1` |
+| 三节点调度验证 | 一轮完成 `323` 个 Capture 与 Judge 任务 | 三个节点均参与；同时发现 `8` 处遥测缺口，因此不表述为“零故障”或“100% 稳定” |
+| 证据存储治理 | 数据库占用 `47.06 GB → 2.52 GB` | 将大体量正文迁移到内容寻址对象存储，并完成数据库空间回收 |
+
+简历中只有在这些优化属于本人实际贡献且可以解释测试口径时才使用对应数字。人工操作时间、有效吞吐和 Judge 与 Gold 一致率仍应从同配置的对照实验中补齐。
 
 ## 为什么它与 Agent 算法相关
 
@@ -118,6 +146,7 @@ flowchart LR
 
 - [系统架构](docs/architecture.md)：领域模型、任务状态、可靠性设计和证据链
 - [Judge Skill 方法](docs/judge-skill-lifecycle.md)：评分执行、校准认证和数据闭环
+- [证据与指标](docs/evidence-and-metrics.md)：证据分层、性能记录和指标使用边界
 - [简历与面试材料](docs/resume-material.md)：项目描述、可选 bullet、量化表和讲述框架
 
 ## 边界说明
