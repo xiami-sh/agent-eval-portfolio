@@ -67,8 +67,8 @@ Agent 评测通常散落在题集脚本、批量执行、模型打分和结果�
 ## 系统概览
 
 <p align="center">
-  <a href="assets/diagrams/architecture-v2.svg">
-    <img src="assets/diagrams/architecture-v2.svg" alt="Agent Evaluation Platform 系统架构" width="100%" />
+  <a href="assets/diagrams/architecture-v3.svg">
+    <img src="assets/diagrams/architecture-v3.svg" alt="Agent Evaluation Platform 系统架构" width="100%" />
   </a>
 </p>
 
@@ -214,7 +214,7 @@ agent-eval-portfolio/
 ├── README.md
 ├── assets/
 │   └── diagrams/
-│       ├── architecture-v2.svg
+│       ├── architecture-v3.svg
 │       └── judge-skill-lifecycle-v2.svg
 ├── docs/
 │   ├── architecture.md           # 系统架构与领域模型
