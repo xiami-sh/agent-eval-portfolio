@@ -66,75 +66,11 @@ Agent 评测通常散落在题集脚本、批量执行、模型打分和结果�
 
 ## 系统概览
 
-```mermaid
-flowchart TB
-    subgraph UI["交互层"]
-        U["Experiment UI / API"]
-    end
-
-    subgraph Control["控制面"]
-        O["Experiment Orchestrator"]
-        D[("Versioned Dataset & Run Specs")]
-        RR["Runtime Registry & Build Cache"]
-    end
-
-    subgraph Execution["执行面"]
-        CQ["Capture Queue"]
-        W["Multi-node Agent Runtime Workers"]
-        G[("Generations")]
-        E[("Immutable Evidence & Artifacts")]
-    end
-
-    subgraph Evaluation["评估面"]
-        JQ["Judge Queue"]
-        J["Scoped LLM / Agentic Judges"]
-        DM["Deterministic Metrics"]
-        R[("Atomic Judgments")]
-    end
-
-    subgraph Analysis["分析面"]
-        P[("Result Projections")]
-        V["Analysis & Comparison"]
-    end
-
-    U --> O
-    O --> D
-    O --> RR
-    O --> CQ
-    RR --> W
-    CQ --> W
-    W --> G
-    W --> E
-    G --> JQ
-    E --> J
-    JQ --> J
-    JQ --> DM
-    J --> R
-    DM --> R
-    R --> P
-    P --> V
-
-    classDef ui fill:#EAF4FF,stroke:#1F4E79,stroke-width:1.5px,color:#0B2545;
-    classDef control fill:#1F4E79,stroke:#163A5A,stroke-width:1.5px,color:#FFFFFF;
-    classDef exec fill:#E8F3FF,stroke:#2F6FA3,stroke-width:1.5px,color:#0B2545;
-    classDef eval fill:#FFF4E5,stroke:#B26A00,stroke-width:1.5px,color:#5A3600;
-    classDef data fill:#F3F6FA,stroke:#6B8FB5,stroke-width:1.2px,color:#0B2545;
-    classDef analysis fill:#EAF7F1,stroke:#2E7D5B,stroke-width:1.5px,color:#123D2C;
-
-    class U ui;
-    class O,RR control;
-    class D data;
-    class CQ,W,G,E exec;
-    class JQ,J,DM,R eval;
-    class P,V analysis;
-
-    style UI fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
-    style Control fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
-    style Execution fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
-    style Evaluation fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
-    style Analysis fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
-    linkStyle default stroke:#6B8FB5,stroke-width:1.5px;
-```
+<p align="center">
+  <a href="assets/diagrams/architecture.svg">
+    <img src="assets/diagrams/architecture.svg" alt="Agent Evaluation Platform 系统架构" width="100%" />
+  </a>
+</p>
 
 执行阶段和评分阶段解耦：Agent Runtime 负责生成答案与轨迹，Judge Worker 异步消费已完成的 Generation。这样可以独立扩缩容、重跑评分，并避免评分故障阻塞生成任务。
 
@@ -167,31 +103,11 @@ LLM Judge 负责需要语义理解的原子判断；可确定计算的指标由�
 
 ### 3. Judge Skill 生命周期
 
-```mermaid
-flowchart LR
-    D["Draft / Fork"] --> L["Lint & Schema Check"]
-    L --> V["Immutable Version + Content Hash"]
-    V --> G["Gold Calibration"]
-    G --> B["Blind Holdout Evaluation"]
-    B --> Q{"Release Gate"}
-    Q -->|pass| P["Certified Release"]
-    Q -->|fail| D
-    P --> E["Bind to Eval Runs"]
-    E --> H["Human Corrections / Bad Cases"]
-    H --> F["Feedback Distill"]
-    F --> D
-
-    classDef step fill:#EAF4FF,stroke:#1F4E79,stroke-width:1.5px,color:#0B2545;
-    classDef gate fill:#FFF4E5,stroke:#B26A00,stroke-width:1.5px,color:#5A3600;
-    classDef release fill:#EAF7F1,stroke:#2E7D5B,stroke-width:1.5px,color:#123D2C;
-    classDef loop fill:#F3F6FA,stroke:#6B8FB5,stroke-width:1.2px,color:#0B2545;
-
-    class D,L,V,G,B step;
-    class Q gate;
-    class P,E release;
-    class H,F loop;
-    linkStyle default stroke:#6B8FB5,stroke-width:1.5px;
-```
+<p align="center">
+  <a href="assets/diagrams/judge-skill-lifecycle.svg">
+    <img src="assets/diagrams/judge-skill-lifecycle.svg" alt="Judge Skill Lifecycle" width="100%" />
+  </a>
+</p>
 
 每个 Skill 同时包含自然语言评分标准和结构化检查项。发布版本不可原地修改，实验记录引用确定的版本和内容哈希，支持审计、回滚和公平对比。
 
@@ -296,6 +212,10 @@ flowchart LR
 ```text
 agent-eval-portfolio/
 ├── README.md
+├── assets/
+│   └── diagrams/
+│       ├── architecture.svg
+│       └── judge-skill-lifecycle.svg
 ├── docs/
 │   ├── architecture.md           # 系统架构与领域模型
 │   ├── judge-skill-lifecycle.md  # Judge 执行、校准与迭代闭环

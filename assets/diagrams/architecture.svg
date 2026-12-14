@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/></filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#EEF4FA"/></linearGradient>
+</defs>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif; }</style>
+
+<rect width="1600" height="700" rx="24" fill="url(#bg)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"/>
+<text x="48" y="52" font-size="25" font-weight="800" fill="#0F172A">Agent Evaluation Platform · 系统架构</text>
+<text x="48" y="78" font-size="13.5" fill="#64748B">交互层 → 控制面 → 执行面 → 评估面 → 分析面：可复现、可审计的 Agent 评测流水线</text>
+
+<g>
+<rect x="40" y="110" width="180" height="540" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="58" y="124" width="36" height="4" rx="2" fill="#1F4E79"/>
+<text x="58" y="152" font-size="17" font-weight="700" fill="#0F172A">交互层</text>
+<text x="58" y="174" font-size="11.5" font-weight="600" fill="#1F4E79" letter-spacing="1.2">INTERACTION</text>
+</g>
+<g>
+<rect x="245" y="110" width="275" height="540" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="263" y="124" width="36" height="4" rx="2" fill="#4F46E5"/>
+<text x="263" y="152" font-size="17" font-weight="700" fill="#0F172A">控制面</text>
+<text x="263" y="174" font-size="11.5" font-weight="600" fill="#4F46E5" letter-spacing="1.2">CONTROL</text>
+</g>
+<g>
+<rect x="545" y="110" width="370" height="540" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="563" y="124" width="36" height="4" rx="2" fill="#0F766E"/>
+<text x="563" y="152" font-size="17" font-weight="700" fill="#0F172A">执行面</text>
+<text x="563" y="174" font-size="11.5" font-weight="600" fill="#0F766E" letter-spacing="1.2">EXECUTION</text>
+</g>
+<g>
+<rect x="940" y="110" width="330" height="540" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="958" y="124" width="36" height="4" rx="2" fill="#B45309"/>
+<text x="958" y="152" font-size="17" font-weight="700" fill="#0F172A">评估面</text>
+<text x="958" y="174" font-size="11.5" font-weight="600" fill="#B45309" letter-spacing="1.2">EVALUATION</text>
+</g>
+<g>
+<rect x="1295" y="110" width="265" height="540" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+<rect x="1313" y="124" width="36" height="4" rx="2" fill="#7C3AED"/>
+<text x="1313" y="152" font-size="17" font-weight="700" fill="#0F172A">分析面</text>
+<text x="1313" y="174" font-size="11.5" font-weight="600" fill="#7C3AED" letter-spacing="1.2">ANALYSIS</text>
+</g>
+<rect x="62" y="315" width="136" height="104" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="62" y="329" width="4" height="76" rx="2" fill="#1F4E79"/><text x="130.0" y="351.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Experiment</text><text x="130.0" y="373.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">UI / API</text><text x="130.0" y="399.4" text-anchor="middle" font-size="11.5" fill="#64748B">一键实验入口</text>
+<rect x="267" y="230" width="230" height="96" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="267" y="244" width="4" height="68" rx="2" fill="#4F46E5"/><text x="382.0" y="262.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Experiment</text><text x="382.0" y="284.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Orchestrator</text><text x="382.0" y="310.4" text-anchor="middle" font-size="11.5" fill="#64748B">冻结配置 · 调度</text>
+<rect x="267" y="380" width="230" height="84" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" filter="url(#shadow)"/><text x="382.0" y="414.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Versioned Dataset</text><text x="382.0" y="436.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">&amp; Run Specs</text><g opacity="0.55"><ellipse cx="475" cy="395" rx="8" ry="3" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M467,395 v9 c0,2 16,2 16,0 v-9" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M467,399.5 c0,2 16,2 16,0" fill="none" stroke="#64748B" stroke-width="1.2"/></g>
+<rect x="267" y="500" width="230" height="84" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" filter="url(#shadow)"/><text x="382.0" y="534.5" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Runtime Registry</text><text x="382.0" y="556.5" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">&amp; Build Cache</text><g opacity="0.55"><ellipse cx="475" cy="515" rx="8" ry="3" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M467,515 v9 c0,2 16,2 16,0 v-9" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M467,519.5 c0,2 16,2 16,0" fill="none" stroke="#64748B" stroke-width="1.2"/></g>
+<rect x="570" y="245" width="125" height="84" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="570" y="259" width="4" height="56" rx="2" fill="#0F766E"/><text x="632.5" y="279.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Capture</text><text x="632.5" y="301.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Queue</text>
+<rect x="730" y="220" width="160" height="112" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="730" y="234" width="4" height="84" rx="2" fill="#0F766E"/><text x="810.0" y="260.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Agent Runtime</text><text x="810.0" y="282.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Workers</text><text x="810.0" y="308.4" text-anchor="middle" font-size="11.5" fill="#64748B">多机 · 租约</text>
+<rect x="570" y="440" width="150" height="84" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" filter="url(#shadow)"/><text x="645.0" y="485.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Generations</text><g opacity="0.55"><ellipse cx="698" cy="455" rx="8" ry="3" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M690,455 v9 c0,2 16,2 16,0 v-9" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M690,459.5 c0,2 16,2 16,0" fill="none" stroke="#64748B" stroke-width="1.2"/></g>
+<rect x="740" y="440" width="150" height="84" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" filter="url(#shadow)"/><text x="815.0" y="474.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Evidence &amp;</text><text x="815.0" y="496.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Artifacts</text><g opacity="0.55"><ellipse cx="868" cy="455" rx="8" ry="3" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M860,455 v9 c0,2 16,2 16,0 v-9" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M860,459.5 c0,2 16,2 16,0" fill="none" stroke="#64748B" stroke-width="1.2"/></g>
+<rect x="965" y="245" width="120" height="84" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="965" y="259" width="4" height="56" rx="2" fill="#B45309"/><text x="1025.0" y="279.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Judge</text><text x="1025.0" y="301.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Queue</text>
+<rect x="1120" y="205" width="130" height="100" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="1120" y="219" width="4" height="72" rx="2" fill="#B45309"/><text x="1185.0" y="239.8" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">LLM / Agentic</text><text x="1185.0" y="259.8" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Judges</text><text x="1185.0" y="283.8" text-anchor="middle" font-size="11.5" fill="#64748B">最小证据</text>
+<rect x="1120" y="345" width="130" height="84" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="1120" y="359" width="4" height="56" rx="2" fill="#B45309"/><text x="1185.0" y="379.8" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Deterministic</text><text x="1185.0" y="399.8" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Metrics</text>
+<rect x="975" y="500" width="270" height="88" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="975" y="514" width="4" height="60" rx="2" fill="#B45309"/><text x="1110.0" y="539.5" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Atomic Judgments</text><text x="1110.0" y="565.5" text-anchor="middle" font-size="11.5" fill="#64748B">pass / partial / fail / unknown</text>
+<rect x="1318" y="280" width="214" height="90" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" filter="url(#shadow)"/><text x="1425.0" y="317.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Result</text><text x="1425.0" y="339.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Projections</text><g opacity="0.55"><ellipse cx="1510" cy="295" rx="8" ry="3" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M1502,295 v9 c0,2 16,2 16,0 v-9" fill="none" stroke="#64748B" stroke-width="1.3"/><path d="M1502,299.5 c0,2 16,2 16,0" fill="none" stroke="#64748B" stroke-width="1.2"/></g>
+<rect x="1318" y="450" width="214" height="90" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" filter="url(#shadow)"/><rect x="1318" y="464" width="4" height="62" rx="2" fill="#7C3AED"/><text x="1425.0" y="487.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Analysis &amp;</text><text x="1425.0" y="509.4" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Comparison</text>
+<path d="M198,367 C232,367 235,278 267,278" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M497,278 C530,278 540,287 570,287" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/><text x="535" y="270" font-size="11" fill="#64748B" text-anchor="middle">派发</text>
+<path d="M382,326 L382,380" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/><text x="398" y="356" font-size="11" fill="#64748B" text-anchor="middle">冻结</text>
+<path d="M267,300 C238,330 238,520 267,536" fill="none" stroke="#94A3B8" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M695,287 L730,282" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M770,332 C740,370 680,400 650,440" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M850,332 C840,380 830,410 818,440" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M700,440 C700,392 930,392 1005,329" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/><text x="800" y="366" font-size="11" fill="#64748B" text-anchor="middle">Generation</text>
+<path d="M870,440 C930,440 940,400 1040,400 C1110,400 1170,360 1185,305" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/><text x="1045" y="420" font-size="11" fill="#64748B" text-anchor="middle">证据</text>
+<path d="M1085,282 C1100,275 1105,260 1120,255" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1085,292 C1100,320 1105,370 1120,387" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1250,255 C1268,255 1268,430 1238,500" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M1185,429 L1185,500" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1245,544 C1290,544 1280,360 1318,325" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1425,370 L1425,450" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow)"/>
+<g><line x1="48" y1="678" x2="88" y2="678" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/><text x="98" y="682" font-size="11.5" fill="#64748B">主链路</text><line x1="168" y1="678" x2="208" y2="678" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/><text x="218" y="682" font-size="11.5" fill="#64748B">运行时准备 / 异步分支</text></g>
+</svg>
