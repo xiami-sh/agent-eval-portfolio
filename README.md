@@ -1,14 +1,56 @@
-# Agent Evaluation and Judge Skill Platform
+# Agent Evaluation & Judge Skill Platform
+
+![Domain](https://img.shields.io/badge/Domain-Agent%20Evaluation-1F4E79?style=flat-square)
+![Focus](https://img.shields.io/badge/Focus-Judge%20Skill%20%7C%20Process%20Evaluation-1F4E79?style=flat-square)
+![Type](https://img.shields.io/badge/Type-Sanitized%20Case%20Study-555555?style=flat-square)
 
 面向工具调用型 Agent 的评测、诊断与迭代平台案例。
 
+**一句话概括**：把原本分散的题集、执行、Judge 评分和结果分析，收敛为一条可复现、可审计、可迭代的 Agent 评测流水线。
+
+| 项目速览 | 内容 |
+| --- | --- |
+| 核心问题 | 如何稳定地评测工具调用型 Agent，并把评测结果转化为可执行的改进信号 |
+| 核心方法 | 可复现实验编排 · 结果与过程联合评测 · Judge Skill 生命周期 · 分层证据链 |
+| 关键工程 | Capture / Judge 解耦 · 持久队列 · 租约与 epoch fencing · 多机全局并发 |
+| 已验证记录 | 大实验恢复计算 7.27s → 0.38s；三节点 323 个任务闭环；数据库 47.06GB → 2.52GB |
+
 > 本仓库是基于实习项目整理的脱敏技术案例。专有源代码、内部数据、服务地址和模型配置均未公开；文档中的架构图和示例经过重新抽象。
+
+## 目录
+
+- [项目背景](#项目背景)
+- [我的工作](#我的工作)
+- [我关注的问题](#我关注的问题)
+- [系统概览](#系统概览)
+- [核心能力](#核心能力)
+  - [1. 可复现的实验编排](#1-可复现的实验编排)
+  - [2. 结果与过程联合评测](#2-结果与过程联合评测)
+  - [3. Judge Skill 生命周期](#3-judge-skill-生命周期)
+  - [4. 长任务的可靠执行](#4-长任务的可靠执行)
+  - [5. 分层证据与可审计结果](#5-分层证据与可审计结果)
+- [已验证的工程数据](#已验证的工程数据)
+- [为什么它与 Agent 算法相关](#为什么它与-agent-算法相关)
+- [如何量化项目成果](#如何量化项目成果)
+- [仓库结构](#仓库结构)
+- [文档导航](#文档导航)
+- [边界说明](#边界说明)
 
 ## 项目背景
 
 Agent 评测通常散落在题集脚本、批量执行、模型打分和结果分析等多个环节。实验依赖人工串联，配置难以复现，失败任务也缺少统一的恢复机制。Judge 的规则如果只存在于提示词中，还会带来版本不可追踪、评分漂移和迭代结果不可比较等问题。
 
 该项目将这些环节组织为一条可复现的实验流水线，使用户能够从同一入口选择题集、运行配置与 Judge 版本，启动批量评测并查看诊断结果。
+
+## 我的工作
+
+以下是我在实习中主要参与和负责的工作（案例经过脱敏与重新抽象）：
+
+- **评测流程整合**：把题集管理、实验配置、批量执行、Judge 评分、人工复核与结果分析收敛为一键实验入口。
+- **Judge 评分体系**：参与九轴原子评分与 delivery / citation / behavior / sources 四组证据隔离；Judge 输出 `pass / partial / fail / unknown` 原子结论，由程序按冻结权重聚合，支持 Gold 对照、重判与 Judge Skill 版本管理。
+- **评测数据建设**：构建数据分析能力题集与回归题集，覆盖数据查询、找查一体、数据处理与归因、多模态、数据标注、DataDev、badcase 等场景；统一 Query/GT 清洗、附件匹配、manifest 生成与 ZIP 校验流程。
+- **多版本回归与退化归因**：支持两个候选版本在同一冻结用例集上的回归测试，输出指标差异、失败样例与版本基线；沿退化样本做固定 commit、GT 与 Judge 配置的 A/B 小范围复测。
+- **可复现与可靠执行**：基于 DatasetVersion 冻结题面、GT、附件与 Judge 配置；被测 Agent 按完整 commit 构建并记录源码/环境指纹；通过持久队列、租约/epoch fencing 与全局并发实现多机任务领取与恢复。
 
 ## 我关注的问题
 
@@ -142,6 +184,18 @@ flowchart LR
 
 量化时应同时记录题集规模、并发、模型、超时和重试策略，避免把不同实验条件下的数字直接比较。
 
+## 仓库结构
+
+```text
+agent-eval-portfolio/
+├── README.md
+└── docs/
+    ├── architecture.md           # 系统架构与领域模型
+    ├── judge-skill-lifecycle.md  # Judge 执行、校准与迭代闭环
+    ├── evidence-and-metrics.md   # 证据分层、性能记录与指标口径
+    └── resume-material.md        # 简历与面试材料
+```
+
 ## 文档导航
 
 - [系统架构](docs/architecture.md)：领域模型、任务状态、可靠性设计和证据链
@@ -152,3 +206,7 @@ flowchart LR
 ## 边界说明
 
 本仓库用于呈现架构思考和工程方法，不提供原项目的可运行副本，也不包含任何真实业务题目、用户数据、内部依赖或访问凭据。
+
+---
+
+作者：[xiami-sh](https://github.com/xiami-sh)
