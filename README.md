@@ -13,6 +13,7 @@
 | 核心问题 | 如何稳定地评测工具调用型 Agent，并把评测结果转化为可执行的改进信号 |
 | 核心方法 | 可复现实验编排 · 结果与过程联合评测 · Judge Skill 生命周期 · 分层证据链 |
 | 关键工程 | Capture / Judge 解耦 · 持久队列 · 租约与 epoch fencing · 多机全局并发 |
+| 评测数据 | 数据分析能力题集 238 题（8 类场景、66 个附件引用）；回归题集 90 题（7 类场景） |
 | 已验证记录 | 大实验恢复计算 7.27s → 0.38s；三节点 323 个任务闭环；数据库 47.06GB → 2.52GB |
 
 > 本仓库是基于实习项目整理的脱敏技术案例。专有源代码、内部数据、服务地址和模型配置均未公开；文档中的架构图和示例经过重新抽象。
@@ -29,6 +30,7 @@
   - [3. Judge Skill 生命周期](#3-judge-skill-生命周期)
   - [4. 长任务的可靠执行](#4-长任务的可靠执行)
   - [5. 分层证据与可审计结果](#5-分层证据与可审计结果)
+- [评测方法与数据建设](#评测方法与数据建设)
 - [已验证的工程数据](#已验证的工程数据)
 - [为什么它与 Agent 算法相关](#为什么它与-agent-算法相关)
 - [如何量化项目成果](#如何量化项目成果)
@@ -48,7 +50,7 @@ Agent 评测通常散落在题集脚本、批量执行、模型打分和结果�
 
 - **评测流程整合**：把题集管理、实验配置、批量执行、Judge 评分、人工复核与结果分析收敛为一键实验入口。
 - **Judge 评分体系**：参与九轴原子评分与 delivery / citation / behavior / sources 四组证据隔离；Judge 输出 `pass / partial / fail / unknown` 原子结论，由程序按冻结权重聚合，支持 Gold 对照、重判与 Judge Skill 版本管理。
-- **评测数据建设**：构建数据分析能力题集与回归题集，覆盖数据查询、找查一体、数据处理与归因、多模态、数据标注、DataDev、badcase 等场景；统一 Query/GT 清洗、附件匹配、manifest 生成与 ZIP 校验流程。
+- **评测数据建设**：构建数据分析能力题集（238 题、8 类场景、66 个附件引用）与回归题集（90 题、7 类场景），统一 Query/GT 清洗、附件匹配、manifest 生成与 ZIP 校验流程。
 - **多版本回归与退化归因**：支持两个候选版本在同一冻结用例集上的回归测试，输出指标差异、失败样例与版本基线；沿退化样本做固定 commit、GT 与 Judge 配置的 A/B 小范围复测。
 - **可复现与可靠执行**：基于 DatasetVersion 冻结题面、GT、附件与 Judge 配置；被测 Agent 按完整 commit 构建并记录源码/环境指纹；通过持久队列、租约/epoch fencing 与全局并发实现多机任务领取与恢复。
 
@@ -145,6 +147,18 @@ flowchart LR
 
 这种设计可以回答三个问题：候选 Agent 实际交付了什么、Judge 判断时看到了什么、汇总分数由哪些原子结论聚合而来。
 
+## 评测方法与数据建设
+
+评测不只给出一个总分，而是由“数据 → 协议 → 判断 → 聚合 → 回归”构成的可追溯链路：
+
+- **能力题集**：238 道数据分析题，覆盖 8 类场景（data_query、badcase、search_and_query、data_processing_and_exploration_attribution、data_annotation、multimodal、data_dev、open_source_question_set），含 66 个附件引用。
+- **回归题集**：90 道题，覆盖 7 类场景，含 11 个附件引用，用于版本迭代与准出回归。
+- **数据清洗**：统一处理外层引号/转义、Query 编号换行、GT 拆分、代码型 GT 换行、附件去重、manifest 与 ZIP 校验。
+- **评分协议**：九轴原子评分 + delivery / citation / behavior / sources 四组证据隔离；Judge 输出 `pass / partial / fail / unknown`，程序按冻结权重聚合。
+- **回归与归因**：同一冻结用例集对比两个候选版本，输出指标差异、失败样例与版本基线；沿退化样本做固定 commit / GT / Judge 的 A/B 复测。
+
+完整细节见 [评测方法与数据建设](docs/evaluation-methodology.md)。
+
 ## 已验证的工程数据
 
 以下数字来自固定验收环境中的工程记录，用于说明优化效果和验证规模，不代表所有题集、模型与机器配置下的通用性能：
@@ -192,6 +206,7 @@ agent-eval-portfolio/
 └── docs/
     ├── architecture.md           # 系统架构与领域模型
     ├── judge-skill-lifecycle.md  # Judge 执行、校准与迭代闭环
+    ├── evaluation-methodology.md # 题集建设、评分协议与多版本回归
     ├── evidence-and-metrics.md   # 证据分层、性能记录与指标口径
     └── resume-material.md        # 简历与面试材料
 ```
@@ -200,6 +215,7 @@ agent-eval-portfolio/
 
 - [系统架构](docs/architecture.md)：领域模型、任务状态、可靠性设计和证据链
 - [Judge Skill 方法](docs/judge-skill-lifecycle.md)：评分执行、校准认证和数据闭环
+- [评测方法与数据建设](docs/evaluation-methodology.md)：能力/回归题集、九轴评分协议与多版本回归
 - [证据与指标](docs/evidence-and-metrics.md)：证据分层、性能记录和指标使用边界
 - [简历与面试材料](docs/resume-material.md)：项目描述、可选 bullet、量化表和讲述框架
 
