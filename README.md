@@ -31,6 +31,7 @@
   - [3. Judge Skill 生命周期](#3-judge-skill-生命周期)
   - [4. 长任务的可靠执行](#4-长任务的可靠执行)
   - [5. 分层证据与可审计结果](#5-分层证据与可审计结果)
+- [判官技能 Judge Skills](#判官技能-judge-skills)
 - [评测方法与数据建设](#评测方法与数据建设)
 - [已验证的工程数据](#已验证的工程数据)
 - [为什么它与 Agent 算法相关](#为什么它与-agent-算法相关)
@@ -66,23 +67,73 @@ Agent 评测通常散落在题集脚本、批量执行、模型打分和结果�
 ## 系统概览
 
 ```mermaid
-flowchart LR
-    U[Experiment UI / API] --> O[Experiment Orchestrator]
-    O --> D[(Versioned Dataset and Run Specs)]
-    O --> RR[Runtime Registry and Build Cache]
-    O --> CQ[Capture Queue]
-    RR --> A
-    CQ --> A[Multi-node Agent Runtime Workers]
-    A --> G[(Generations)]
-    A --> E[(Immutable Evidence and Artifacts)]
-    G --> JQ[Judge Queue]
-    E --> LJ
-    JQ --> LJ[Scoped LLM / Agentic Judges]
-    JQ --> DM[Deterministic Metrics]
-    LJ --> R[(Atomic Judgments)]
+flowchart TB
+    subgraph UI["交互层"]
+        U["Experiment UI / API"]
+    end
+
+    subgraph Control["控制面"]
+        O["Experiment Orchestrator"]
+        D[("Versioned Dataset & Run Specs")]
+        RR["Runtime Registry & Build Cache"]
+    end
+
+    subgraph Execution["执行面"]
+        CQ["Capture Queue"]
+        W["Multi-node Agent Runtime Workers"]
+        G[("Generations")]
+        E[("Immutable Evidence & Artifacts")]
+    end
+
+    subgraph Evaluation["评估面"]
+        JQ["Judge Queue"]
+        J["Scoped LLM / Agentic Judges"]
+        DM["Deterministic Metrics"]
+        R[("Atomic Judgments")]
+    end
+
+    subgraph Analysis["分析面"]
+        P[("Result Projections")]
+        V["Analysis & Comparison"]
+    end
+
+    U --> O
+    O --> D
+    O --> RR
+    O --> CQ
+    RR --> W
+    CQ --> W
+    W --> G
+    W --> E
+    G --> JQ
+    E --> J
+    JQ --> J
+    JQ --> DM
+    J --> R
     DM --> R
-    R --> P[(Result Projections)]
-    P --> V[Analysis and Comparison]
+    R --> P
+    P --> V
+
+    classDef ui fill:#EAF4FF,stroke:#1F4E79,stroke-width:1.5px,color:#0B2545;
+    classDef control fill:#1F4E79,stroke:#163A5A,stroke-width:1.5px,color:#FFFFFF;
+    classDef exec fill:#E8F3FF,stroke:#2F6FA3,stroke-width:1.5px,color:#0B2545;
+    classDef eval fill:#FFF4E5,stroke:#B26A00,stroke-width:1.5px,color:#5A3600;
+    classDef data fill:#F3F6FA,stroke:#6B8FB5,stroke-width:1.2px,color:#0B2545;
+    classDef analysis fill:#EAF7F1,stroke:#2E7D5B,stroke-width:1.5px,color:#123D2C;
+
+    class U ui;
+    class O,RR control;
+    class D data;
+    class CQ,W,G,E exec;
+    class JQ,J,DM,R eval;
+    class P,V analysis;
+
+    style UI fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
+    style Control fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
+    style Execution fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
+    style Evaluation fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
+    style Analysis fill:#F7FAFD,stroke:#B8CCE0,stroke-width:1px,color:#0B2545
+    linkStyle default stroke:#6B8FB5,stroke-width:1.5px;
 ```
 
 执行阶段和评分阶段解耦：Agent Runtime 负责生成答案与轨迹，Judge Worker 异步消费已完成的 Generation。这样可以独立扩缩容、重跑评分，并避免评分故障阻塞生成任务。
@@ -118,15 +169,28 @@ LLM Judge 负责需要语义理解的原子判断；可确定计算的指标由�
 
 ```mermaid
 flowchart LR
-    A[Draft or Fork] --> B[Lint and Schema Check]
-    B --> C[Immutable Version and Content Hash]
-    C --> D[Gold Calibration]
-    D --> E[Consistency and Blind Evaluation]
-    E --> F[Certified Release]
-    F --> G[Bind to Eval Runs]
-    G --> H[Human Corrections and Bad Cases]
-    H --> I[Distill Next Candidate]
-    I --> B
+    D["Draft / Fork"] --> L["Lint & Schema Check"]
+    L --> V["Immutable Version + Content Hash"]
+    V --> G["Gold Calibration"]
+    G --> B["Blind Holdout Evaluation"]
+    B --> Q{"Release Gate"}
+    Q -->|pass| P["Certified Release"]
+    Q -->|fail| D
+    P --> E["Bind to Eval Runs"]
+    E --> H["Human Corrections / Bad Cases"]
+    H --> F["Feedback Distill"]
+    F --> D
+
+    classDef step fill:#EAF4FF,stroke:#1F4E79,stroke-width:1.5px,color:#0B2545;
+    classDef gate fill:#FFF4E5,stroke:#B26A00,stroke-width:1.5px,color:#5A3600;
+    classDef release fill:#EAF7F1,stroke:#2E7D5B,stroke-width:1.5px,color:#123D2C;
+    classDef loop fill:#F3F6FA,stroke:#6B8FB5,stroke-width:1.2px,color:#0B2545;
+
+    class D,L,V,G,B step;
+    class Q gate;
+    class P,E release;
+    class H,F loop;
+    linkStyle default stroke:#6B8FB5,stroke-width:1.5px;
 ```
 
 每个 Skill 同时包含自然语言评分标准和结构化检查项。发布版本不可原地修改，实验记录引用确定的版本和内容哈希，支持审计、回滚和公平对比。
@@ -147,6 +211,19 @@ flowchart LR
 最终答案、原生产物、Agent 轨迹、事件轨迹和 Judge 读取记录分别存储。大对象以内容哈希寻址并校验大小与摘要，元数据层保存不可变引用；分析页读取持久化结果投影，无需每次重新扫描完整执行证据。
 
 这种设计可以回答三个问题：候选 Agent 实际交付了什么、Judge 判断时看到了什么、汇总分数由哪些原子结论聚合而来。
+
+## 判官技能 Judge Skills
+
+仓库内置了四类可独立版本化、按场景复用的判官技能（均为脱敏规则示例，完整内容见 `skills/`）：
+
+| 判官技能 | 适用场景 | 判定方式 | 输出 |
+| --- | --- | --- | --- |
+| [数据分析 V2 独立 GT 判官](skills/data-analysis-v2-judge/SKILL.md) | 数据分析 V2 | 逐条 GT 核对业务语义、数值与交付完整性，数值容差按参考精度 | 通过 / 不通过 |
+| [Memory 判官](skills/memory-judge/SKILL.md) | mem_gen / mem_use / e2e | 逐条 `memory_points` 核验实际证据；区分 `counted` 与不适用 | 满足 / 不满足 |
+| [Grouped Rubric 九轴判官](skills/grouped-rubric/SKILL.md) | 知识问答、数据分析、Web、会话 | 答案要点、子问题、格式、引用、时效、工具、顺序、Skill、来源九轴 | `pass / partial / fail / unknown` |
+| [Doc Authoring 判官](skills/doc-authoring-judge/SKILL.md) | 文档写作 / 交付质量 | 静态检查项与题面派生检查项，区分 `yes / no / na` | `yes / no / na` |
+
+这些判官技能共享同一套评测协议：只用冻结材料与可核验证据判断，不把计划、模型自述或候选列表当成执行结果；原子 verdict 交给平台程序按冻结权重聚合，判官本身不提交轴分或总分。
 
 ## 评测方法与数据建设
 
@@ -185,7 +262,7 @@ flowchart LR
 | 回归题集 | bonus GT | 98 | 0 | 0.00% | 100.00% |
 | 回归题集 | 整体 | 543 | 35 | 6.45% | 93.55% |
 
-简历中只有在这些优化属于本人实际贡献且可以解释测试口径时才使用对应数字。人机一致率按判分点统计，来自当前 Judge 版本与人工 GT 的对照；人工操作时间、有效吞吐等指标仍应从同配置的对照实验中补齐。
+人机一致率按判分点统计，来自当前 Judge 版本与人工 GT 的对照；人工操作时间、有效吞吐等指标仍应从同配置的对照实验中补齐。
 
 ## 为什么它与 Agent 算法相关
 
@@ -219,21 +296,28 @@ flowchart LR
 ```text
 agent-eval-portfolio/
 ├── README.md
-└── docs/
-    ├── architecture.md           # 系统架构与领域模型
-    ├── judge-skill-lifecycle.md  # Judge 执行、校准与迭代闭环
-    ├── evaluation-methodology.md # 题集建设、评分协议与多版本回归
-    ├── evidence-and-metrics.md   # 证据分层、性能记录与指标口径
-    └── resume-material.md        # 简历与面试材料
+├── docs/
+│   ├── architecture.md           # 系统架构与领域模型
+│   ├── judge-skill-lifecycle.md  # Judge 执行、校准与迭代闭环
+│   ├── evaluation-methodology.md # 题集建设、评分协议与多版本回归
+│   └── evidence-and-metrics.md   # 证据分层、性能记录与指标口径
+└── skills/
+    ├── data-analysis-v2-judge/SKILL.md
+    ├── memory-judge/SKILL.md
+    ├── grouped-rubric/SKILL.md
+    └── doc-authoring-judge/SKILL.md
 ```
 
 ## 文档导航
 
 - [系统架构](docs/architecture.md)：领域模型、任务状态、可靠性设计和证据链
 - [Judge Skill 方法](docs/judge-skill-lifecycle.md)：评分执行、校准认证和数据闭环
+- [Grouped Rubric 九轴判官](skills/grouped-rubric/SKILL.md)：九轴评分标准与 pass/partial/fail/unknown 规则
+- [数据分析 V2 GT 判官](skills/data-analysis-v2-judge/SKILL.md)：逐条 GT 的二元判定标准
+- [Memory 判官](skills/memory-judge/SKILL.md)：mem_gen / mem_use / e2e 判定标准
+- [Doc Authoring 判官](skills/doc-authoring-judge/SKILL.md)：文档交付质量的 yes/no/na 判定标准
 - [评测方法与数据建设](docs/evaluation-methodology.md)：能力/回归题集、九轴评分协议与多版本回归
 - [证据与指标](docs/evidence-and-metrics.md)：证据分层、性能记录和指标使用边界
-- [简历与面试材料](docs/resume-material.md)：项目描述、可选 bullet、量化表和讲述框架
 
 ## 边界说明
 

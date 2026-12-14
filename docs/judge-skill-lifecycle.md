@@ -44,6 +44,8 @@ aggregation: weighted_required_checks_v1
 
 该示例仅说明抽象结构，不对应任何内部配置。
 
+完整判官技能示例见：[Grouped Rubric 九轴判官](../skills/grouped-rubric/SKILL.md)、[数据分析 V2 GT 判官](../skills/data-analysis-v2-judge/SKILL.md)、[Memory 判官](../skills/memory-judge/SKILL.md)、[Doc Authoring 判官](../skills/doc-authoring-judge/SKILL.md)。
+
 ## 3. 评分原则
 
 ### 原子化判断
@@ -110,7 +112,7 @@ flowchart TB
 
 四组 Judge 共享统一的结构化 verdict 协议与执行入口，但分别获得最小必要证据。确定性检查优先运行；需要跨证据推理时，再通过受控工具读取明确授权的对象。最终结果由代码按 `pass / partial / fail / unknown` 进行确定性聚合。
 
-模型调用通过 OpenAI-compatible API 完成，具体供应商与模型名称由部署配置决定。仅从代码接口不能推断线上固定使用某个 GPT 型号，简历和面试中也不应作此声明。
+模型调用通过 OpenAI-compatible API 完成，具体供应商与模型名称由部署配置决定。仅从代码接口不能推断线上固定使用某个 GPT 型号，也不应作此声明。
 
 这里的隔离边界是工具白名单、对象作用域和读取审计。它能够限制 Judge 可见的数据，但不等同于操作系统或容器级安全隔离。
 
