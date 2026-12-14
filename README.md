@@ -67,8 +67,8 @@ Agent 评测通常散落在题集脚本、批量执行、模型打分和结果�
 ## 系统概览
 
 <p align="center">
-  <a href="assets/diagrams/architecture.svg">
-    <img src="assets/diagrams/architecture.svg" alt="Agent Evaluation Platform 系统架构" width="100%" />
+  <a href="assets/diagrams/architecture-v2.svg">
+    <img src="assets/diagrams/architecture-v2.svg" alt="Agent Evaluation Platform 系统架构" width="100%" />
   </a>
 </p>
 
@@ -104,8 +104,8 @@ LLM Judge 负责需要语义理解的原子判断；可确定计算的指标由�
 ### 3. Judge Skill 生命周期
 
 <p align="center">
-  <a href="assets/diagrams/judge-skill-lifecycle.svg">
-    <img src="assets/diagrams/judge-skill-lifecycle.svg" alt="Judge Skill Lifecycle" width="100%" />
+  <a href="assets/diagrams/judge-skill-lifecycle-v2.svg">
+    <img src="assets/diagrams/judge-skill-lifecycle-v2.svg" alt="Judge Skill Lifecycle" width="100%" />
   </a>
 </p>
 
@@ -214,8 +214,8 @@ agent-eval-portfolio/
 ├── README.md
 ├── assets/
 │   └── diagrams/
-│       ├── architecture.svg
-│       └── judge-skill-lifecycle.svg
+│       ├── architecture-v2.svg
+│       └── judge-skill-lifecycle-v2.svg
 ├── docs/
 │   ├── architecture.md           # 系统架构与领域模型
 │   ├── judge-skill-lifecycle.md  # Judge 执行、校准与迭代闭环
